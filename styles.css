@@ -1,0 +1,35 @@
+.pl-widget {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: 6px;
+  vertical-align: middle;
+  cursor: pointer;
+  color: var(--text-faint);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  user-select: none;
+}
+
+.pl-widget svg {
+  width: 14px;
+  height: 14px;
+}
+
+.pl-widget.pl-has-links {
+  opacity: 0.35;
+}
+
+.cm-line:hover .pl-widget,
+.cm-active .pl-widget {
+  opacity: 0.6;
+}
+
+.pl-widget:hover {
+  opacity: 1 !important;
+  color: var(--text-accent);
+}
+
+.pl-count {
+  font-size: var(--font-ui-smaller);
+}

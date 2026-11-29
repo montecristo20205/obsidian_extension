@@ -1,0 +1,10 @@
+{
+  "id": "paragraph-links",
+  "name": "Paragraph Links",
+  "version": "0.1.0",
+  "minAppVersion": "1.4.0",
+  "description": "Create two-way links between paragraphs in the same note, via a small icon next to each paragraph.",
+  "author": "montecristo20205",
+  "authorUrl": "https://github.com/montecristo20205",
+  "isDesktopOnly": true
+}
