@@ -1,10 +1,10 @@
-# Paragraph Linker
+# Paragraph Links
 
 A personal-use [Obsidian](https://obsidian.md) plugin that creates **bidirectional** and **multiple** links between paragraphs within the same Markdown file.
 
 Unlike standard `[[Page]]` links, links are not written inline within the text; instead, they are managed via a small icon next to each paragraph.
 
-![Paragraph Linker demo](docs/demo.gif)
+![Paragraph Links demo](doc/demo.gif)
 
 ## Features
 

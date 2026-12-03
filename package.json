@@ -1,6 +1,6 @@
 {
 	"name": "paragraph-links",
-	"version": "0.1.0",
+	"version": "0.1.1",
 	"description": "Create two-way links between paragraphs in the same note, via a small icon next to each paragraph.",
 	"main": "main.js",
 	"type": "module",

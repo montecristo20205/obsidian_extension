@@ -25,8 +25,8 @@
   opacity: 0.6;
 }
 
-.pl-widget:hover {
-  opacity: 1 !important;
+.pl-widget.pl-widget:hover {
+  opacity: 1;
   color: var(--text-accent);
 }
 

@@ -130,8 +130,9 @@ class LinkWidget extends WidgetType {
   }
 
   toDOM(view: EditorView): HTMLElement {
-    const el = document.createElement("span");
-    el.className = "pl-widget" + (this.count > 0 ? " pl-has-links" : "");
+    const el = createSpan({
+      cls: "pl-widget" + (this.count > 0 ? " pl-has-links" : ""),
+    });
     el.setAttribute(
       "aria-label",
       this.count > 0 ? `${this.count} linked paragraph(s)` : "Link paragraph"
@@ -237,7 +238,7 @@ export default class ParagraphLinksPlugin extends Plugin {
   refreshAll() {
     this.app.workspace.iterateAllLeaves((leaf) => {
       if (leaf.view instanceof MarkdownView) {
-        const cm = (leaf.view.editor as any).cm as EditorView | undefined;
+        const cm = (leaf.view.editor as unknown as { cm?: EditorView }).cm;
         cm?.dispatch({ effects: refreshEffect.of(null) });
       }
     });
@@ -245,9 +246,12 @@ export default class ParagraphLinksPlugin extends Plugin {
 
   /** All links of a file as [idA, idB] pairs (read from frontmatter). */
   readLinks(file: TFile): [string, string][] {
-    const raw = this.app.metadataCache.getFileCache(file)?.frontmatter?.[FM_KEY];
+    const fm: Record<string, unknown> | undefined =
+      this.app.metadataCache.getFileCache(file)?.frontmatter;
+    const raw = fm?.[FM_KEY];
     if (!Array.isArray(raw)) return [];
-    return raw
+    const entries: unknown[] = raw;
+    return entries
       .filter((s): s is string => typeof s === "string")
       .map((s) => s.split("|"))
       .filter((p) => p.length === 2) as [string, string][];
@@ -312,9 +316,9 @@ export default class ParagraphLinksPlugin extends Plugin {
             new Notice("No other paragraphs available to link.");
             return;
           }
-          new ParagraphSuggestModal(this.app, candidates, (target) =>
-            this.addLink(mv, current, target)
-          ).open();
+          new ParagraphSuggestModal(this.app, candidates, (target) => {
+            void this.addLink(mv, current, target);
+          }).open();
         });
     });
 
@@ -337,7 +341,7 @@ export default class ParagraphLinksPlugin extends Plugin {
   async addLink(mv: MarkdownView, a: Para, b: Para) {
     const file = mv.file;
     if (!file) return;
-    const cm = (mv.editor as any).cm as EditorView;
+    const cm = (mv.editor as unknown as { cm: EditorView }).cm;
 
     const idA = a.id ?? newId();
     const idB = b.id ?? newId();
@@ -351,20 +355,28 @@ export default class ParagraphLinksPlugin extends Plugin {
     }
 
     await this.app.fileManager.processFrontMatter(file, (fm) => {
-      const arr: string[] = Array.isArray(fm[FM_KEY]) ? fm[FM_KEY] : [];
+      const data = fm as Record<string, unknown>;
+      const raw = data[FM_KEY];
+      const arr: string[] = Array.isArray(raw)
+        ? (raw as unknown[]).filter((s): s is string => typeof s === "string")
+        : [];
       const key = pairKey(idA, idB);
       if (!arr.includes(key)) arr.push(key);
-      fm[FM_KEY] = arr;
+      data[FM_KEY] = arr;
     });
   }
 
   async removeLink(file: TFile, idA: string, idB: string) {
     await this.app.fileManager.processFrontMatter(file, (fm) => {
-      const arr: string[] = Array.isArray(fm[FM_KEY]) ? fm[FM_KEY] : [];
+      const data = fm as Record<string, unknown>;
+      const raw = data[FM_KEY];
+      const arr: string[] = Array.isArray(raw)
+        ? (raw as unknown[]).filter((s): s is string => typeof s === "string")
+        : [];
       const key = pairKey(idA, idB);
       const next = arr.filter((k) => k !== key);
-      if (next.length > 0) fm[FM_KEY] = next;
-      else delete fm[FM_KEY];
+      if (next.length > 0) data[FM_KEY] = next;
+      else delete data[FM_KEY];
     });
   }
 }
